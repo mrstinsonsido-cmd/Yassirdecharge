@@ -501,7 +501,7 @@
 .col-form > .row2{order:1;}
 @media (min-width:900px){
   .wrap{max-width:1080px;}
-  .layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:18px 26px;align-items:start;}
+  .layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;gap:18px 26px;align-items:start;}
   .layout .card{margin-bottom:0;}
   .col-form{display:contents;}
   .form-card{grid-column:1;grid-row:1;}
@@ -509,7 +509,8 @@
   .status{grid-column:1;grid-row:3;margin-top:0;}
   .mgr-toggle{grid-column:1;grid-row:4;margin:0;}
   .mgr-panel{grid-column:1;grid-row:5;margin:0;}
-  .col-preview{grid-column:2;grid-row:1 / span 5;position:sticky;top:16px;display:block;}
+  .col-preview{grid-column:2;grid-row:1 / span 5;position:static;display:block;}
+  .hist-card{grid-column:1 / -1;grid-row:6;}
 }
 
 @media (min-width:1280px){
@@ -525,6 +526,23 @@
 
 .col-preview .card{overflow:hidden;}
 .pv-stage{flex:none;}
+
+/* ===== Historique du jour ===== */
+.hist-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;}
+.hist-total{margin-left:auto;font-size:13.5px;font-weight:800;color:var(--purple);}
+.hist-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;}
+.hist-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#faf8ff;cursor:pointer;}
+.hist-row:hover,.hist-row:focus{border-color:var(--purple);background:#f3ecff;outline:none;}
+.hist-time{color:var(--muted);font-size:13px;font-weight:600;}
+.hist-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hist-name small{display:block;font-size:12px;color:var(--muted);font-weight:500;}
+.hist-amt{font-weight:800;color:var(--purple);white-space:nowrap;}
+.hist-reload{font-size:12.5px;font-weight:700;color:var(--purple);white-space:nowrap;}
+.hist-del{border:none;background:transparent;color:#dc2626;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:3px 9px;border-radius:8px;}
+.hist-del.sure{background:#fee2e2;font-size:12px;font-weight:700;}
+.hist-empty{color:var(--muted);font-size:14px;padding:4px 2px;}
+.hist-note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.5;}
+@media (max-width:560px){ .hist-reload{display:none;} .hist-row{grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;} }
 </style>
 </head>
 <body>
@@ -609,15 +627,9 @@
       <button type="button" class="last-chip" id="lastAmt" title="Alt+R"></button>
     </div>
 
-    <div class="duo">
-      <div class="field">
-        <label for="date">Date</label>
-        <input id="date" type="date">
-      </div>
-      <div class="field">
-        <label for="noDecharge">N° de décharge</label>
-        <input id="noDecharge" type="number" inputmode="numeric" min="1" step="1">
-      </div>
+    <div class="field">
+      <label for="date">Date</label>
+      <input id="date" type="date">
     </div>
 
     <details class="opt" id="pourDet">
@@ -672,6 +684,15 @@
     <details class="kbd-hint"><summary>Raccourcis clavier</summary><div><span class="kbd">/</span> chercher · <span class="kbd">Ctrl+Entrée</span> imprimer · <span class="kbd">Alt+P</span> PDF · <span class="kbd">Alt+W</span> Word · <span class="kbd">Alt+D</span> détails · <span class="kbd">Alt+R</span> dernier montant</div></details>
   </div>
   <div class="status" id="status"></div>
+  <div class="card hist-card" id="histCard">
+    <div class="hist-head">
+      <div class="ch-title">Versements d'aujourd'hui</div>
+      <span class="hist-total" id="histTotal"></span>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <div class="hist-empty" id="histEmpty">Aucun versement pour le moment.</div>
+    <p class="hist-note">Clique sur une ligne pour tout recharger dans le formulaire (utile si l'imprimante s'éteint). L'historique s'efface automatiquement le lendemain.</p>
+  </div>
 
   </div>
   <aside class="col-preview">
@@ -685,7 +706,7 @@
       <div class="pv-sizer" id="pvSizer">
         <div class="pv-paper" id="pvPaper">
           <img id="pvLogo" alt="">
-          <div class="pv-doc-title">Décharge de remise<span class="pv-no" id="pvNo"></span></div>
+          <div class="pv-doc-title">Décharge de remise</div>
           <p class="pv-p">Je soussigné(e), <span id="pvEmploye"></span>, employé(e) au sein de Eurl Yassir , reconnais avoir reçu ce jour le  <span id="pvDate"></span> ; un montant de <span class="pv-amount" id="pvMontant"></span> DZD</p>
           <p class="pv-p">en lettre <b id="pvLettres"></b> de la part de <span id="pvCommercial"></span></p>
           <p class="pv-p" id="pvPourRow" style="display:none">Pour le compte de <b id="pvPour"></b></p>
@@ -855,6 +876,7 @@ const DEFAULT_COMMERCIAUX = [
   { nom: 'BELAHDJA WALID',          tel: '0770828309' },
   { nom: 'Hadim Aymen',             tel: '0770787173' },
   { nom: 'MOULAI ALI FAYCAL AHMED', tel: '0784503244' },
+  { nom: 'Merabet Karim',           tel: '0770371098' },
 ];
 const SEEN_KEY = 'yassir_commerciaux_seen_v1';
 const ORIGINAL_DEFAULTS = ['Abderrahmane Mehdi', 'BERRANI Mohammed Rafik', 'Azaiz Islem Eddine', 'BENSAYAH OMAR SID AHMED', 'BELAHDJA WALID', 'Hadim Aymen'];
@@ -1447,7 +1469,6 @@ async function generatePdf(mode) {
 
     // ---- Title ----
     drawCenteredText("Décharge de remise", fontBold, 14, pureBlack, true);
-    if (window.noLabel && window.noLabel()) drawRightText(window.noLabel(), fontBold, 11, pureBlack);
     y -= 14 * 2.2; // ~2 blank lines after title
 
     // ---- Main paragraph (justified-ish, word wrap, left aligned) ----
@@ -1899,7 +1920,6 @@ async function generateDocxAsZip(logoBase64, employeVal, montantFormatted, monta
       <w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>
     </w:p>
 
-    ${window.noXml ? window.noXml() : ''}
     <!-- Title -->
     <w:p>
       <w:pPr>
@@ -2062,7 +2082,7 @@ async function generateDocxAsZip(logoBase64, employeVal, montantFormatted, monta
 // ===== Ajouts : numéro de décharge, mémoire du dernier montant, impression, recherche, raccourcis =====
 (function () {
   'use strict';
-  const CNT_KEY = 'yassir_decharge_next_v1';
+  const HKEY = 'yassir_decharges_jour_v1';
   const LAST_KEY = 'yassir_last_form_v1';
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
@@ -2075,18 +2095,8 @@ async function generateDocxAsZip(logoBase64, employeVal, montantFormatted, monta
   let last = lsGet(LAST_KEY, {}) || {};
   if (!last.byCom) last.byCom = {};
   const sel = $('commercial'), inp = $('commSearch'), box = $('cbx'), listEl = $('cbxList');
-  const noInput = $('noDecharge'), statusEl = $('status');
+  const statusEl = $('status');
   const setStatus = (msg, cls) => { statusEl.textContent = msg; statusEl.className = 'status ' + (cls || ''); };
-
-  // ---------- N° de décharge ----------
-  const nextNo = () => { const n = lsGet(CNT_KEY, null); return n > 0 ? n : 1; };
-  window.noLabel = () => { const n = parseInt(noInput.value, 10); return n > 0 ? 'N° ' + fmtNo(n) : ''; };
-  window.noXml = () => {
-    const l = window.noLabel();
-    return l ? '<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">' + l + '</w:t></w:r></w:p>' : '';
-  };
-  const updateNo = () => { $('pvNo').textContent = window.noLabel(); };
-  noInput.addEventListener('input', updateNo);
 
   // ---------- Dernier montant ----------
   const chip = $('lastAmt');
@@ -2178,17 +2188,111 @@ async function generateDocxAsZip(logoBase64, employeVal, montantFormatted, monta
     $('detOverlay').dispatchEvent(new Event('input'));
   }
 
-  // ---------- Après génération : numéro suivant + formulaire vide ----------
+  // ---------- Historique du jour (effacé automatiquement le lendemain) ----------
+  const fmtT = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  function readH() {
+    const o = lsGet(HKEY, null), t = todayISO();
+    if (!o || o.day !== t || !Array.isArray(o.entries)) return { day: t, entries: [] };
+    return o;
+  }
+  let H = readH();
+  let loadedId = null;
+  const saveH = () => lsSet(HKEY, H);
+  function purgeIfNewDay() {
+    if (H.day !== todayISO()) { H = { day: todayISO(), entries: [] }; saveH(); loadedId = null; renderHist(); }
+  }
+  function renderHist() {
+    const list = $('histList'); list.innerHTML = '';
+    const rows = H.entries.slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+    let total = 0;
+    rows.forEach(h => {
+      total += h.montant || 0;
+      const row = document.createElement('div');
+      row.className = 'hist-row'; row.tabIndex = 0; row.title = 'Recharger dans le formulaire';
+      const t = document.createElement('span'); t.className = 'hist-time'; t.textContent = fmtT(h.ts);
+      const n = document.createElement('span'); n.className = 'hist-name'; n.textContent = h.commercial;
+      if (h.pour) { const s = document.createElement('small'); s.textContent = 'pour ' + h.pour; n.appendChild(s); }
+      const m = document.createElement('span'); m.className = 'hist-amt'; m.textContent = money(h.montant) + ' DZD';
+      const r = document.createElement('span'); r.className = 'hist-reload'; r.textContent = '\u21BA Recharger';
+      const d = document.createElement('button'); d.type = 'button'; d.className = 'hist-del'; d.textContent = '\u00D7'; d.title = 'Supprimer';
+      let timer = null;
+      d.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!d.classList.contains('sure')) {
+          d.classList.add('sure'); d.textContent = 'Confirmer ?';
+          timer = setTimeout(() => { d.classList.remove('sure'); d.textContent = '\u00D7'; }, 3000);
+        } else {
+          clearTimeout(timer);
+          H.entries = H.entries.filter(x => x.id !== h.id); saveH();
+          if (loadedId === h.id) loadedId = null;
+          renderHist();
+        }
+      });
+      row.addEventListener('click', () => loadEntry(h));
+      row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === row) loadEntry(h); });
+      [t, n, m, r, d].forEach(x => row.appendChild(x));
+      list.appendChild(row);
+    });
+    $('histTotal').textContent = rows.length ? rows.length + (rows.length > 1 ? ' versements' : ' versement') + ' \u00B7 ' + money(total) + ' DZD' : '';
+    $('histEmpty').style.display = rows.length ? 'none' : 'block';
+  }
+  function loadEntry(h) {
+    clearForm();
+    if (Array.from($('employe').options).some(o => o.value === h.employe)) $('employe').value = h.employe;
+    $('date').value = h.date;
+    if (!Array.from(sel.options).some(o => o.value === h.commercial)) {
+      const o = document.createElement('option'); o.value = h.commercial; o.textContent = h.commercial; o.dataset.tel = h.tel || '';
+      sel.appendChild(o);
+    }
+    sel.value = h.commercial;
+    sel.dispatchEvent(new Event('change'));
+    $('pourCompte').value = h.pour || ''; syncPour();
+    const counts = (h.p2 && h.p2.counts) || [];
+    counts.forEach(c => {
+      const i = document.querySelector('.cash-in[data-k="' + c[0] + '"][data-v="' + c[1] + '"]');
+      if (i) i.value = c[2];
+    });
+    onCashChange(); updateMoreLabel();
+    if (!counts.length) { montantInput.value = h.montant; montantInput.dispatchEvent(new Event('input')); }
+    const susp = (h.p2 && h.p2.suspects) || [];
+    suspList.innerHTML = '';
+    susp.forEach(s => { addSuspRow(); const r = suspList.lastElementChild; r.querySelector('.susp-m').value = s.montant; r.querySelector('.susp-s').value = s.motif || ''; });
+    if (!suspList.children.length) addSuspRow();
+    updateSuspSum();
+    const com = (h.p2 && h.p2.comment) || '';
+    $('noteText').value = com; $('noteSum').textContent = com.trim() ? '\u2713' : '';
+    loadedId = h.id;
+    updatePreview();
+    $('detOverlay').dispatchEvent(new Event('input'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setStatus('Versement de ' + h.commercial + ' rechargé \u2713 \u2014 imprime pour le refaire.', 'ok');
+  }
+
+  // ---------- Après génération : enregistrement + formulaire vide ----------
   window.afterGenerate = function (data, label) {
-    const no = parseInt(noInput.value, 10) || nextNo();
-    if (no >= nextNo()) lsSet(CNT_KEY, no + 1);
+    const p2 = getPage2Data();
+    H = readH();
+    const old = loadedId && H.entries.find(h => h.id === loadedId);
+    const entry = {
+      id: old ? old.id : Date.now(), ts: old ? old.ts : new Date().toISOString(),
+      date: data.dateVal, employe: data.employeVal,
+      commercial: data.commercialVal, tel: $('tel').value.trim(),
+      pour: data.pourCompteVal || '', montant: data.montantVal,
+      p2: {
+        counts: p2.cash.rows.filter(r => r.n > 0).map(r => [r.kind, r.val, r.n]),
+        suspects: p2.suspects, comment: p2.comment
+      }
+    };
+    const i = H.entries.findIndex(h => h.id === entry.id);
+    if (i >= 0) H.entries[i] = entry; else H.entries.push(entry);
+    saveH();
     last.employe = $('employe').value;
     last.byCom[data.commercialVal] = data.montantVal; last.montant = data.montantVal;
     lsSet(LAST_KEY, last);
+    loadedId = null;
     clearForm();
-    noInput.value = nextNo();
-    updateNo(); renderChip();
-    setStatus('Décharge N° ' + fmtNo(no) + ' ' + label + ' \u2713 \u2014 formulaire vide, prêt pour le suivant', 'ok');
+    renderHist(); renderChip();
+    setStatus('Décharge ' + label + ' et enregistrée \u2713 \u2014 formulaire vide, prêt pour le suivant', 'ok');
     setTimeout(() => inp.focus(), 50);
   };
 
@@ -2270,8 +2374,10 @@ async function generateDocxAsZip(logoBase64, employeVal, montantFormatted, monta
   $('date').value = todayISO();
   if (last.employe && Array.from($('employe').options).some(o => o.value === last.employe)) $('employe').value = last.employe;
   syncInp();
-  noInput.value = nextNo();
-  updateNo();
+  saveH();
+  renderHist();
+  setInterval(purgeIfNewDay, 60000);
+  document.addEventListener('visibilitychange', purgeIfNewDay);
   updatePreview();
   renderChip();
   fitPreview();
