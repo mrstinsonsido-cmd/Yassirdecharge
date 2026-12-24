@@ -384,7 +384,8 @@
   .cash-all td{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;font-weight:800;border:none;}
   .cash-all td:first-child{border-radius:10px 0 0 10px;} .cash-all td:last-child{border-radius:0 10px 10px 0;}
   .cash-clear{margin-top:10px;background:none;border:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0;}
-  .susp-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .susp-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:12px;}
+  .cash .susp-n{order:1;width:100%;box-sizing:border-box;height:38px;padding:0 10px;border:1.5px solid #e3daf9;border-radius:10px;margin:0;font:inherit;font-size:14px;background:#fff;}
   .cash .susp-m{width:118px;flex:none;height:42px;padding:0 10px;border-radius:10px;margin:0;font-size:15px;}
   .cash .susp-s{flex:1;min-width:0;height:42px;padding:0 8px;border-radius:10px;margin:0;font-size:14px;}
   .susp-x{flex:none;width:36px;height:36px;border:none;border-radius:10px;background:#efe9fd;color:var(--purple);font-size:20px;line-height:1;cursor:pointer;}
@@ -451,99 +452,6 @@
   }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-/* ===== Ajouts : numéro de décharge, recherche commercial, impression, historique ===== */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
-.duo .field{margin-bottom:0;}
-.no-hint{font-size:12px;font-weight:600;color:var(--pink);margin:-8px 0 14px;line-height:1.4;}
-.no-hint:empty{display:none;}
-.pv-doc-title{position:relative;}
-.pv-no{position:absolute;right:0;top:2px;font-size:11px;font-weight:700;text-decoration:none;}
-
-.kbd{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:#fff;color:var(--muted);font-size:11px;font-weight:700;text-align:center;line-height:1.4;}
-
-.last-chip{display:none;margin-top:8px;padding:7px 12px;border-radius:999px;border:1.5px dashed var(--line);background:#faf8ff;color:var(--purple);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
-.last-chip.on{display:inline-flex;align-items:center;gap:6px;}
-.last-chip:hover{border-color:var(--purple);}
-
-.cbx{position:relative;}
-.cbx-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:270px;overflow:auto;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 18px 30px -14px rgba(60,10,140,.35);padding:4px;}
-.cbx.open .cbx-list{display:block;}
-.cbx-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14.5px;}
-.cbx-opt small{color:var(--muted);font-size:12.5px;white-space:nowrap;}
-.cbx-opt.act{background:#f1e9ff;}
-.cbx-opt.sel span{font-weight:800;color:var(--purple);}
-.cbx-empty{padding:12px;color:var(--muted);font-size:13.5px;}
-
-.row2{flex-wrap:wrap;}
-.row2 > #genBtnPrint{flex:1 1 100%;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:0 12px 24px -8px rgba(99,22,219,.55);}
-.row2 > #genBtnPdf,.row2 > #genBtnWord{flex:1 1 0;}
-.row2 > .kbd-hint{flex:1 1 100%;font-size:12px;color:var(--muted);line-height:1.7;text-align:center;}
-
-/* ===== Allègement visuel ===== */
-.hero .sub{display:none;}
-.com-tel{margin-top:7px;font-size:13.5px;color:var(--muted);font-weight:600;}
-.com-tel:empty{display:none;}
-.opt{margin:0;}
-.opt summary{cursor:pointer;list-style:none;color:var(--purple);font-size:13px;font-weight:700;padding:6px 2px;}
-.opt summary::-webkit-details-marker{display:none;}
-.opt[open] summary{margin-bottom:10px;}
-.opt .field{margin-bottom:0;}
-
-.row2 > #genBtnPrint{height:58px;font-size:16.5px;}
-.row2 > #genBtnPdf,.row2 > #genBtnWord{height:44px;background:#fff;color:var(--purple);box-shadow:none;border:1.5px solid var(--line);font-size:14px;font-weight:700;}
-.row2 > #genBtnPdf:hover,.row2 > #genBtnWord:hover{border-color:var(--purple);}
-.kbd-hint summary{cursor:pointer;list-style:none;display:inline-block;padding:2px 8px;}
-.kbd-hint summary::-webkit-details-marker{display:none;}
-.kbd-hint[open] summary{margin-bottom:4px;}
-
-
-.col-form > .row2{order:1;}
-@media (min-width:900px){
-  .wrap{max-width:1080px;}
-  .layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;gap:18px 26px;align-items:start;}
-  .layout .card{margin-bottom:0;}
-  .col-form{display:contents;}
-  .form-card{grid-column:1;grid-row:1;}
-  .row2{grid-column:1;grid-row:2;align-self:start;}
-  .status{grid-column:1;grid-row:3;margin-top:0;}
-  .mgr-toggle{grid-column:1;grid-row:4;margin:0;}
-  .mgr-panel{grid-column:1;grid-row:5;margin:0;}
-  .col-preview{grid-column:2;grid-row:1 / span 5;position:static;display:block;}
-  .hist-card{grid-column:1 / -1;grid-row:6;}
-}
-
-@media (min-width:1280px){
-  .wrap{max-width:1400px;}
-  .layout{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,380px);gap:18px 22px;}
-  .form-card{grid-column:3;grid-row:1;}
-  .row2{grid-column:3;grid-row:2;}
-  .status{grid-column:3;grid-row:3;}
-  .mgr-toggle{grid-column:3;grid-row:4;}
-  .mgr-panel{grid-column:3;grid-row:5;}
-  .col-preview{grid-column:2;grid-row:1 / span 5;}
-}
-
-.col-preview .card{overflow:hidden;}
-.pv-stage{flex:none;}
-
-/* ===== Historique du jour ===== */
-.hist-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;}
-.hist-total{margin-left:auto;font-size:13.5px;font-weight:800;color:var(--purple);}
-.hist-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;}
-.hist-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#faf8ff;cursor:pointer;}
-.hist-row:hover,.hist-row:focus{border-color:var(--purple);background:#f3ecff;outline:none;}
-.hist-time{color:var(--muted);font-size:13px;font-weight:600;}
-.hist-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.hist-name small{display:block;font-size:12px;color:var(--muted);font-weight:500;}
-.hist-amt{font-weight:800;color:var(--purple);white-space:nowrap;}
-.hist-reload{font-size:12.5px;font-weight:700;color:var(--purple);white-space:nowrap;}
-.hist-del{border:none;background:transparent;color:#dc2626;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:3px 9px;border-radius:8px;}
-.hist-del.sure{background:#fee2e2;font-size:12px;font-weight:700;}
-.hist-empty{color:var(--muted);font-size:14px;padding:4px 2px;}
-.hist-note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.5;}
-@media (max-width:560px){ .hist-reload{display:none;} .hist-row{grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;} }
-</style>
 </head>
 <body>
 <div class="wrap">
@@ -607,38 +515,35 @@
     </div>
 
     <div class="field">
-      <label for="commSearch">Commercial</label>
-      <div class="cbx" id="cbx">
-        <input id="commSearch" type="text" autocomplete="off" placeholder="Taper un nom ou un numéro…" role="combobox" aria-expanded="false" aria-controls="cbxList">
-        <div class="cbx-list" id="cbxList" role="listbox"></div>
-      </div>
-      <select id="commercial" style="display:none" tabindex="-1" aria-hidden="true"><option value="" disabled>Choisir le commercial…</option></select>
-      <div class="com-tel" id="comTel"></div>
-      <input id="tel" type="tel" readonly tabindex="-1" style="display:none">
-    </div>
-
-    <div class="field">
       <div class="lbl-row">
         <label for="montant">Montant remis (DZD)</label>
         <button type="button" class="det-btn" id="detBtn"><span class="det-dot"></span>+ Détails</button>
       </div>
       <input id="montant" type="number" inputmode="numeric" placeholder="Ex : 5000" min="0" step="1">
       <div class="preview" id="montantPreview"></div>
-      <button type="button" class="last-chip" id="lastAmt" title="Alt+R"></button>
     </div>
 
+
     <div class="field">
-      <label for="date">Date</label>
+      <label for="date">Date de remise</label>
       <input id="date" type="date">
     </div>
 
-    <details class="opt" id="pourDet">
-      <summary>+ Versement pour le compte d'un autre commercial</summary>
-      <div class="field">
-        <label for="pourCompte">Pour le compte de</label>
-        <select id="pourCompte"><option value="">— Aucun (versement pour lui-même) —</option></select>
-      </div>
-    </details>
+    <div class="field">
+      <label for="commercial">Nom du commercial</label>
+      <select id="commercial"><option value="" disabled>Choisir le commercial…</option></select>
+    </div>
+
+    <div class="field">
+      <label for="tel">Numéro de téléphone du commercial</label>
+      <input id="tel" type="tel" placeholder="Sélection automatique" readonly>
+    </div>
+
+    <div class="field">
+      <label for="pourCompte">Pour le compte de <span style="color:var(--muted);font-weight:500;">(optionnel — si ce commercial fait le versement pour un autre)</span></label>
+      <select id="pourCompte"><option value="">— Aucun (versement pour lui-même) —</option></select>
+      <div class="hint">Laisse sur « Aucun » si le commercial verse pour lui-même.</div>
+    </div>
   </div>
 
 
@@ -678,21 +583,10 @@
   </div>
 
   <div class="row2">
-    <button class="generate" id="genBtnPrint" type="button" title="Ctrl+Entrée">Imprimer la décharge</button>
-    <button class="generate" id="genBtnPdf" title="Alt+P">Générer le PDF</button>
-    <button class="generate" id="genBtnWord" title="Alt+W">Générer le Word</button>
-    <details class="kbd-hint"><summary>Raccourcis clavier</summary><div><span class="kbd">/</span> chercher · <span class="kbd">Ctrl+Entrée</span> imprimer · <span class="kbd">Alt+P</span> PDF · <span class="kbd">Alt+W</span> Word · <span class="kbd">Alt+D</span> détails · <span class="kbd">Alt+R</span> dernier montant</div></details>
+    <button class="generate" id="genBtnPdf">Générer le PDF</button>
+    <button class="generate" id="genBtnWord">Générer le Word</button>
   </div>
   <div class="status" id="status"></div>
-  <div class="card hist-card" id="histCard">
-    <div class="hist-head">
-      <div class="ch-title">Versements d'aujourd'hui</div>
-      <span class="hist-total" id="histTotal"></span>
-    </div>
-    <div class="hist-list" id="histList"></div>
-    <div class="hist-empty" id="histEmpty">Aucun versement pour le moment.</div>
-    <p class="hist-note">Clique sur une ligne pour tout recharger dans le formulaire (utile si l'imprimante s'éteint). L'historique s'efface automatiquement le lendemain.</p>
-  </div>
 
   </div>
   <aside class="col-preview">
@@ -876,7 +770,6 @@ const DEFAULT_COMMERCIAUX = [
   { nom: 'BELAHDJA WALID',          tel: '0770828309' },
   { nom: 'Hadim Aymen',             tel: '0770787173' },
   { nom: 'MOULAI ALI FAYCAL AHMED', tel: '0784503244' },
-  { nom: 'Merabet Karim',           tel: '0770371098' },
 ];
 const SEEN_KEY = 'yassir_commerciaux_seen_v1';
 const ORIGINAL_DEFAULTS = ['Abderrahmane Mehdi', 'BERRANI Mohammed Rafik', 'Azaiz Islem Eddine', 'BENSAYAH OMAR SID AHMED', 'BELAHDJA WALID', 'Hadim Aymen'];
@@ -1171,7 +1064,7 @@ document.getElementById('cashClear').addEventListener('click', () => {
 
 
 // ---------- Billets suspects + commentaire (optionnels) ----------
-const SUSP_MOTIFS = ['Largeur', 'Épaisseur', 'Image', 'UV'];
+const SUSP_MOTIFS = ['Largeur', 'Épaisseur', 'Image', 'UV', 'IR', 'Fractionné'];
 const SUSP_MONTANTS = [2000, 1000, 500, 200];
 const suspList = document.getElementById('suspList');
 function updateSuspSum() {
@@ -1183,7 +1076,8 @@ function addSuspRow() {
   div.className = 'susp-row';
   div.innerHTML = '<select class="susp-m"><option value="">Montant…</option>' + SUSP_MONTANTS.map(m => `<option value="${m}">${formatNumberFR(m)} DZD</option>`).join('') + '</select>' +
     '<select class="susp-s"><option value="">Motif…</option>' + SUSP_MOTIFS.map(m => `<option value="${m}">${m}</option>`).join('') + '</select>' +
-    '<button type="button" class="susp-x" aria-label="Retirer">×</button>';
+    '<button type="button" class="susp-x" aria-label="Retirer">×</button>' +
+    '<input type="text" class="susp-n" maxlength="30" placeholder="N° de série du billet" aria-label="N° de série du billet" autocomplete="off">';
   div.querySelector('.susp-x').addEventListener('click', () => {
     div.remove();
     if (!suspList.children.length) addSuspRow();
@@ -1195,7 +1089,7 @@ function getSuspects() {
   const out = [];
   suspList.querySelectorAll('.susp-row').forEach(r => {
     const montant = parseInt(r.querySelector('.susp-m').value, 10) || 0;
-    if (montant > 0) out.push({ montant, motif: r.querySelector('.susp-s').value });
+    if (montant > 0) out.push({ montant, motif: r.querySelector('.susp-s').value, serie: r.querySelector('.susp-n').value.trim() });
   });
   return out;
 }
@@ -1296,7 +1190,7 @@ function gatherFormData() {
   return { employeVal, montantVal, dateVal, commercialVal, telVal, pourCompteVal };
 }
 
-async function generatePdf(mode) {
+async function generatePdf() {
   const { PDFDocument, rgb, StandardFonts } = window.PDFLib;
   const statusEl = document.getElementById('status');
 
@@ -1623,10 +1517,10 @@ async function generatePdf(mode) {
       // --- Billets suspects ---
       if (p2d.suspects.length) {
         if (cash.total > 0) heading('BILLETS SUSPECTS'); else { p2.drawText('BILLETS SUSPECTS', { x: MARGIN, y: y2, font: fontBold, size: 11, color: pureBlack }); y2 -= 14; }
-        const SC = [50, 150, 268];
-        const SA = ['c', 'c', 'l'];
-        tableRow(SC, ['N°', 'MONTANT (DZD)', 'MOTIF'], SA, true, grayFill);
-        p2d.suspects.forEach((sb, i) => tableRow(SC, [String(i + 1), formatNumberFR(sb.montant), sb.motif || '-'], SA, false));
+        const SC = [40, 110, 100, 218];
+        const SA = ['c', 'c', 'l', 'l'];
+        tableRow(SC, ['N°', 'MONTANT (DZD)', 'MOTIF', 'N° DE SERIE'], SA, true, grayFill);
+        p2d.suspects.forEach((sb, i) => tableRow(SC, [String(i + 1), formatNumberFR(sb.montant), sb.motif || '-', sb.serie || '-'], SA, false));
       }
 
       // --- Commentaire ---
@@ -1652,7 +1546,6 @@ async function generatePdf(mode) {
 
     const pdfBytes = await pdfDoc.save();
     const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-    if (mode === 'print') { await window.printBlob(blob); window.afterGenerate(data, 'envoyée à l\'impression'); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const safeName = commercialVal.replace(/[^a-zA-Z0-9\u00C0-\u017F ]/g, '').trim().replace(/\s+/g, '_') || 'commercial';
@@ -1663,7 +1556,8 @@ async function generatePdf(mode) {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    window.afterGenerate(data, 'PDF téléchargé');
+    statusEl.textContent = "Document téléchargé ✓";
+    statusEl.className = "status ok";
   } catch (e) {
     console.error(e);
     statusEl.textContent = "Erreur lors de la génération. Réessaie.";
@@ -1671,7 +1565,7 @@ async function generatePdf(mode) {
   }
 }
 
-document.getElementById('genBtnPdf').addEventListener('click', () => generatePdf());
+document.getElementById('genBtnPdf').addEventListener('click', generatePdf);
 
 // ---------- DOCX (Word) generation ----------
 async function generateWord() {
@@ -1701,7 +1595,8 @@ async function generateWord() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    window.afterGenerate(data, 'Word téléchargé');
+    statusEl.textContent = "Document téléchargé ✓";
+    statusEl.className = "status ok";
   } catch (e) {
     console.error(e);
     statusEl.textContent = "Erreur lors de la génération. Réessaie.";
@@ -1757,10 +1652,10 @@ function buildCashDocx(d, dateFR, commercialVal) {
 
   // --- Billets suspects ---
   if (d.suspects.length) {
-    const SW = [800, 2800, 5760];
-    const row = (c, bold, fill) => `<w:tr>${cell(c[0], SW[0], { bold, fill })}${cell(c[1], SW[1], { bold, fill })}${cell(c[2], SW[2], { bold, fill, jc: 'left' })}</w:tr>`;
-    let rows = row(['N°', 'MONTANT (DZD)', 'MOTIF'], true, GRAY);
-    rows += d.suspects.map((sb, i) => row([String(i + 1), formatNumberFR(sb.montant), sb.motif || '-'])).join('');
+    const SW = [700, 2200, 2000, 4460];
+    const row = (c, bold, fill) => `<w:tr>${cell(c[0], SW[0], { bold, fill })}${cell(c[1], SW[1], { bold, fill })}${cell(c[2], SW[2], { bold, fill, jc: 'left' })}${cell(c[3], SW[3], { bold, fill, jc: 'left' })}</w:tr>`;
+    let rows = row(['N°', 'MONTANT (DZD)', 'MOTIF', 'N° DE SÉRIE'], true, GRAY);
+    rows += d.suspects.map((sb, i) => row([String(i + 1), formatNumberFR(sb.montant), sb.motif || '-', sb.serie || '-'])).join('');
     xml += heading('BILLETS SUSPECTS', cash.total > 0 ? 480 : 0) + table(SW, rows);
   }
 
@@ -2077,311 +1972,6 @@ async function generateDocxAsZip(logoBase64, employeVal, montantFormatted, monta
   return blob;
 }
 
-</script>
-<script>
-// ===== Ajouts : numéro de décharge, mémoire du dernier montant, impression, recherche, raccourcis =====
-(function () {
-  'use strict';
-  const HKEY = 'yassir_decharges_jour_v1';
-  const LAST_KEY = 'yassir_last_form_v1';
-  const $ = id => document.getElementById(id);
-  const pad = n => String(n).padStart(2, '0');
-  const lsGet = (k, d) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const fmtNo = n => String(n).padStart(4, '0');
-  const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-  const money = n => formatNumberFR(n);
-
-  let last = lsGet(LAST_KEY, {}) || {};
-  if (!last.byCom) last.byCom = {};
-  const sel = $('commercial'), inp = $('commSearch'), box = $('cbx'), listEl = $('cbxList');
-  const statusEl = $('status');
-  const setStatus = (msg, cls) => { statusEl.textContent = msg; statusEl.className = 'status ' + (cls || ''); };
-
-  // ---------- Dernier montant ----------
-  const chip = $('lastAmt');
-  const lastAmountFor = com => (com && last.byCom[com]) || 0;
-  function renderChip() {
-    const v = lastAmountFor(sel.value);
-    chip.classList.toggle('on', v > 0);
-    chip.textContent = v > 0 ? '\u21BA Dernier montant : ' + money(v) + ' DZD' : '';
-    chip.dataset.v = v;
-  }
-  chip.addEventListener('click', () => {
-    if (montantInput.readOnly) { setStatus('Le montant vient du détail des espèces.', 'err'); return; }
-    montantInput.value = chip.dataset.v;
-    montantInput.dispatchEvent(new Event('input'));
-    montantInput.focus(); montantInput.select();
-  });
-
-  // ---------- Recherche du commercial ----------
-  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  let items = [], act = -1;
-  const allOpts = () => Array.from(sel.options).filter(o => o.value);
-  function hl() {
-    Array.from(listEl.children).forEach((c, i) => c.classList.toggle('act', i === act));
-    const a = listEl.children[act];
-    if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' });
-  }
-  function renderList(q) {
-    const words = norm(q).split(/\s+/).filter(Boolean);
-    items = allOpts().filter(o => { const hay = norm(o.value) + ' ' + (o.dataset.tel || ''); return words.every(w => hay.includes(w)); });
-    listEl.innerHTML = '';
-    if (!items.length) { listEl.innerHTML = '<div class="cbx-empty">Aucun commercial trouvé</div>'; act = -1; return; }
-    items.forEach(o => {
-      const d = document.createElement('div');
-      d.className = 'cbx-opt' + (o.value === sel.value ? ' sel' : '');
-      d.setAttribute('role', 'option');
-      const a = document.createElement('span'); a.textContent = o.value;
-      const b = document.createElement('small'); b.textContent = o.dataset.tel || '';
-      d.appendChild(a); d.appendChild(b);
-      d.addEventListener('mousedown', e => { e.preventDefault(); choose(o.value); });
-      listEl.appendChild(d);
-    });
-    const cur = items.findIndex(o => o.value === sel.value);
-    act = (!words.length && cur >= 0) ? cur : 0;
-    hl();
-  }
-  const openList = () => { box.classList.add('open'); inp.setAttribute('aria-expanded', 'true'); };
-  function closeList() { box.classList.remove('open'); inp.setAttribute('aria-expanded', 'false'); inp.value = sel.value || ''; }
-  function choose(v) {
-    sel.value = v;
-    sel.dispatchEvent(new Event('change'));
-    closeList();
-    if (!montantInput.readOnly) { montantInput.focus(); montantInput.select(); }
-  }
-  inp.addEventListener('focus', () => { inp.select(); renderList(''); openList(); });
-  inp.addEventListener('click', () => { if (!box.classList.contains('open')) { renderList(''); openList(); inp.select(); } });
-  inp.addEventListener('input', () => { renderList(inp.value); openList(); });
-  inp.addEventListener('blur', closeList);
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (!box.classList.contains('open')) { renderList(inp.value); openList(); } else if (items.length) { act = (act + 1) % items.length; hl(); } }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { act = (act - 1 + items.length) % items.length; hl(); } }
-    else if (e.key === 'Enter') { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); if (items[act]) choose(items[act].value); }
-    else if (e.key === 'Escape') { e.preventDefault(); inp.blur(); }
-  });
-  function syncInp() {
-    if (document.activeElement !== inp) inp.value = sel.value || '';
-    const o = sel.options[sel.selectedIndex];
-    $('comTel').textContent = (o && o.dataset && o.dataset.tel) ? formatPhoneNumber(o.dataset.tel) : '';
-  }
-  const syncPour = () => { $('pourDet').open = !!$('pourCompte').value; };
-  $('pourCompte').addEventListener('change', syncPour);
-  new MutationObserver(syncInp).observe(sel, { childList: true });
-  sel.addEventListener('change', () => { syncInp(); renderChip(); });
-  $('employe').addEventListener('change', () => { last.employe = $('employe').value; lsSet(LAST_KEY, last); });
-
-  // ---------- Vider le formulaire ----------
-  function clearForm() {
-    document.querySelectorAll('.cash-in').forEach(i => { i.value = ''; });
-    onCashChange(); updateMoreLabel();
-    suspList.innerHTML = ''; addSuspRow(); updateSuspSum();
-    $('noteText').value = ''; $('noteSum').textContent = '';
-    montantInput.readOnly = false;
-    montantInput.value = '';
-    montantInput.dispatchEvent(new Event('input'));
-    $('pourCompte').value = ''; syncPour();
-    sel.value = '';
-    sel.dispatchEvent(new Event('change'));
-    $('date').value = todayISO();
-    updatePreview();
-    $('detOverlay').dispatchEvent(new Event('input'));
-  }
-
-  // ---------- Historique du jour (effacé automatiquement le lendemain) ----------
-  const fmtT = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-  function readH() {
-    const o = lsGet(HKEY, null), t = todayISO();
-    if (!o || o.day !== t || !Array.isArray(o.entries)) return { day: t, entries: [] };
-    return o;
-  }
-  let H = readH();
-  let loadedId = null;
-  const saveH = () => lsSet(HKEY, H);
-  function purgeIfNewDay() {
-    if (H.day !== todayISO()) { H = { day: todayISO(), entries: [] }; saveH(); loadedId = null; renderHist(); }
-  }
-  function renderHist() {
-    const list = $('histList'); list.innerHTML = '';
-    const rows = H.entries.slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-    let total = 0;
-    rows.forEach(h => {
-      total += h.montant || 0;
-      const row = document.createElement('div');
-      row.className = 'hist-row'; row.tabIndex = 0; row.title = 'Recharger dans le formulaire';
-      const t = document.createElement('span'); t.className = 'hist-time'; t.textContent = fmtT(h.ts);
-      const n = document.createElement('span'); n.className = 'hist-name'; n.textContent = h.commercial;
-      if (h.pour) { const s = document.createElement('small'); s.textContent = 'pour ' + h.pour; n.appendChild(s); }
-      const m = document.createElement('span'); m.className = 'hist-amt'; m.textContent = money(h.montant) + ' DZD';
-      const r = document.createElement('span'); r.className = 'hist-reload'; r.textContent = '\u21BA Recharger';
-      const d = document.createElement('button'); d.type = 'button'; d.className = 'hist-del'; d.textContent = '\u00D7'; d.title = 'Supprimer';
-      let timer = null;
-      d.addEventListener('click', e => {
-        e.stopPropagation();
-        if (!d.classList.contains('sure')) {
-          d.classList.add('sure'); d.textContent = 'Confirmer ?';
-          timer = setTimeout(() => { d.classList.remove('sure'); d.textContent = '\u00D7'; }, 3000);
-        } else {
-          clearTimeout(timer);
-          H.entries = H.entries.filter(x => x.id !== h.id); saveH();
-          if (loadedId === h.id) loadedId = null;
-          renderHist();
-        }
-      });
-      row.addEventListener('click', () => loadEntry(h));
-      row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === row) loadEntry(h); });
-      [t, n, m, r, d].forEach(x => row.appendChild(x));
-      list.appendChild(row);
-    });
-    $('histTotal').textContent = rows.length ? rows.length + (rows.length > 1 ? ' versements' : ' versement') + ' \u00B7 ' + money(total) + ' DZD' : '';
-    $('histEmpty').style.display = rows.length ? 'none' : 'block';
-  }
-  function loadEntry(h) {
-    clearForm();
-    if (Array.from($('employe').options).some(o => o.value === h.employe)) $('employe').value = h.employe;
-    $('date').value = h.date;
-    if (!Array.from(sel.options).some(o => o.value === h.commercial)) {
-      const o = document.createElement('option'); o.value = h.commercial; o.textContent = h.commercial; o.dataset.tel = h.tel || '';
-      sel.appendChild(o);
-    }
-    sel.value = h.commercial;
-    sel.dispatchEvent(new Event('change'));
-    $('pourCompte').value = h.pour || ''; syncPour();
-    const counts = (h.p2 && h.p2.counts) || [];
-    counts.forEach(c => {
-      const i = document.querySelector('.cash-in[data-k="' + c[0] + '"][data-v="' + c[1] + '"]');
-      if (i) i.value = c[2];
-    });
-    onCashChange(); updateMoreLabel();
-    if (!counts.length) { montantInput.value = h.montant; montantInput.dispatchEvent(new Event('input')); }
-    const susp = (h.p2 && h.p2.suspects) || [];
-    suspList.innerHTML = '';
-    susp.forEach(s => { addSuspRow(); const r = suspList.lastElementChild; r.querySelector('.susp-m').value = s.montant; r.querySelector('.susp-s').value = s.motif || ''; });
-    if (!suspList.children.length) addSuspRow();
-    updateSuspSum();
-    const com = (h.p2 && h.p2.comment) || '';
-    $('noteText').value = com; $('noteSum').textContent = com.trim() ? '\u2713' : '';
-    loadedId = h.id;
-    updatePreview();
-    $('detOverlay').dispatchEvent(new Event('input'));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setStatus('Versement de ' + h.commercial + ' rechargé \u2713 \u2014 imprime pour le refaire.', 'ok');
-  }
-
-  // ---------- Après génération : enregistrement + formulaire vide ----------
-  window.afterGenerate = function (data, label) {
-    const p2 = getPage2Data();
-    H = readH();
-    const old = loadedId && H.entries.find(h => h.id === loadedId);
-    const entry = {
-      id: old ? old.id : Date.now(), ts: old ? old.ts : new Date().toISOString(),
-      date: data.dateVal, employe: data.employeVal,
-      commercial: data.commercialVal, tel: $('tel').value.trim(),
-      pour: data.pourCompteVal || '', montant: data.montantVal,
-      p2: {
-        counts: p2.cash.rows.filter(r => r.n > 0).map(r => [r.kind, r.val, r.n]),
-        suspects: p2.suspects, comment: p2.comment
-      }
-    };
-    const i = H.entries.findIndex(h => h.id === entry.id);
-    if (i >= 0) H.entries[i] = entry; else H.entries.push(entry);
-    saveH();
-    last.employe = $('employe').value;
-    last.byCom[data.commercialVal] = data.montantVal; last.montant = data.montantVal;
-    lsSet(LAST_KEY, last);
-    loadedId = null;
-    clearForm();
-    renderHist(); renderChip();
-    setStatus('Décharge ' + label + ' et enregistrée \u2713 \u2014 formulaire vide, prêt pour le suivant', 'ok');
-    setTimeout(() => inp.focus(), 50);
-  };
-
-  // ---------- Impression directe ----------
-  window.printBlob = function (blob) {
-    return new Promise(resolve => {
-      const url = URL.createObjectURL(blob);
-      const old = $('printFrame'); if (old) old.remove();
-      const f = document.createElement('iframe');
-      f.id = 'printFrame';
-      f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
-      f.onload = () => {
-        setTimeout(() => {
-          try { f.contentWindow.focus(); f.contentWindow.print(); }
-          catch (e) { window.open(url, '_blank'); }
-          setTimeout(resolve, 300);
-        }, 400);
-      };
-      f.src = url;
-      document.body.appendChild(f);
-      setTimeout(() => URL.revokeObjectURL(url), 180000);
-    });
-  };
-  $('genBtnPrint').addEventListener('click', () => generatePdf('print'));
-
-  // ---------- Raccourcis clavier ----------
-  document.addEventListener('keydown', e => {
-    const tag = (e.target.tagName || '').toLowerCase();
-    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
-    const k = (e.key || '').toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('genBtnPrint').click(); return; }
-    if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); inp.focus(); return; }
-    if (e.altKey && !e.ctrlKey && !e.metaKey) {
-      if (k === 'p') { e.preventDefault(); $('genBtnPdf').click(); }
-      else if (k === 'w') { e.preventDefault(); $('genBtnWord').click(); }
-      else if (k === 'd') {
-        e.preventDefault();
-        const b = $('detBtn');
-        if (b && getComputedStyle(b).display === 'none') { const c = document.querySelector('.cash-in'); if (c) c.focus(); }
-        else if (b) b.click();
-      }
-      else if (k === 'r') { e.preventDefault(); chip.click(); }
-      return;
-    }
-    if (!typing && e.key === '/') { e.preventDefault(); inp.focus(); }
-  });
-
-  // ---------- Aperçu : même hauteur que les autres colonnes ----------
-  const pvBase = window.pvFit;
-  function fitPreview() {
-    const card = document.querySelector('.col-preview .card');
-    if (!card) return;
-    if (window.innerWidth < 900 || pvZoom) { card.style.height = ''; pvBase(); return; }
-    card.style.height = '0px';
-    const top = card.getBoundingClientRect().top;
-    let bottom = 0;
-    ['.form-card', '.row2'].forEach(sl => { const e = document.querySelector(sl); if (e) bottom = Math.max(bottom, e.getBoundingClientRect().bottom); });
-    const det = document.querySelector('.det-sheet');
-    if (det && det.offsetParent !== null) bottom = Math.max(bottom, det.getBoundingClientRect().bottom);
-    const h = Math.max(480, Math.round(bottom - top));
-    card.style.height = h + 'px';
-    const stageTop = pvStage.getBoundingClientRect().top;
-    const hint = card.querySelector('.pv-hint');
-    const availH = (top + h) - 20 - (hint ? hint.offsetHeight + 12 : 0) - stageTop - 20;
-    const scale = Math.max(0.3, Math.min(1, (pvStage.clientWidth - 32) / PV_W, availH / PV_H));
-    pvPaper.style.transform = 'scale(' + scale + ')';
-    pvSizer.style.width = (PV_W * scale) + 'px';
-    pvSizer.style.height = (PV_H * scale) + 'px';
-  }
-  window.pvFit = fitPreview;
-  if (window.ResizeObserver) {
-    const ro = new ResizeObserver(() => fitPreview());
-    ['.form-card', '.row2', '#status', '.det-sheet'].forEach(sl => { const e = document.querySelector(sl); if (e) ro.observe(e); });
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
-  window.addEventListener('load', fitPreview);
-
-  // ---------- Initialisation ----------
-  $('date').value = todayISO();
-  if (last.employe && Array.from($('employe').options).some(o => o.value === last.employe)) $('employe').value = last.employe;
-  syncInp();
-  saveH();
-  renderHist();
-  setInterval(purgeIfNewDay, 60000);
-  document.addEventListener('visibilitychange', purgeIfNewDay);
-  updatePreview();
-  renderChip();
-  fitPreview();
-})();
 </script>
 </body>
 </html>
